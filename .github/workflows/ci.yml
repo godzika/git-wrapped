@@ -42,6 +42,18 @@ jobs:
           go run . --demo
           go run . --demo --svg -
 
+  goreleaser:
+    name: Release config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: check
+
   action:
     name: GitHub Action
     runs-on: ubuntu-latest

@@ -1,0 +1,45 @@
+name: Demo GIF
+
+# Records assets/demo.gif from demo.tape with VHS and commits it.
+# Runs by hand, or whenever demo.tape changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - demo.tape
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install git-wrapped
+        run: go install .
+
+      - name: Install an emoji font
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-color-emoji
+
+      - uses: charmbracelet/vhs-action@v2
+        with:
+          path: demo.tape
+
+      - name: Commit the GIF
+        run: |
+          git add assets/demo.gif
+          if git diff --cached --quiet; then
+            echo "The GIF didn't change."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "docs: update demo GIF"
+          git push
