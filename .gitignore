@@ -1,0 +1,9 @@
+# Binaries
+/git-wrapped
+/git-wrapped.exe
+/dist/
+
+# Test and coverage output
+*.test
+*.out
+coverage.*
