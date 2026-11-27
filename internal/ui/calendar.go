@@ -2,11 +2,12 @@ package ui
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
+
+	"github.com/godzika/git-wrapped/internal/stats"
 )
 
 var (
@@ -26,41 +27,6 @@ func heatStyles() [5]lipgloss.Style {
 		st[i] = lipgloss.NewStyle().Foreground(lipgloss.Color(h))
 	}
 	return st
-}
-
-// heatLevels buckets each day into 0 (nothing) … 4 (on fire), using
-// quartiles of the active days so one crazy day doesn't wash out the rest.
-func heatLevels(daily []int) []int {
-	var active []int
-	for _, n := range daily {
-		if n > 0 {
-			active = append(active, n)
-		}
-	}
-	out := make([]int, len(daily))
-	if len(active) == 0 {
-		return out
-	}
-	slices.Sort(active)
-	q := func(p float64) int { return active[int(p*float64(len(active)-1))] }
-	q1, q2, q3, top := q(0.25), q(0.5), q(0.75), active[len(active)-1]
-	for i, n := range daily {
-		switch {
-		case n == 0:
-			out[i] = 0
-		case top <= 4:
-			out[i] = n
-		case n <= q1:
-			out[i] = 1
-		case n <= q2:
-			out[i] = 2
-		case n <= q3:
-			out[i] = 3
-		default:
-			out[i] = 4
-		}
-	}
-	return out
 }
 
 func calendarWeeks(year, days int) (weeks, offset int) {
@@ -84,7 +50,7 @@ func Calendar(daily []int, year int, wide bool, reveal int) string {
 	if reveal < 0 {
 		reveal = len(daily)
 	}
-	levels := heatLevels(daily)
+	levels := stats.HeatLevels(daily)
 	styles := heatStyles()
 	weeks, offset := calendarWeeks(year, len(daily))
 	cellW := 1

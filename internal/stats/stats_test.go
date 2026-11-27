@@ -118,6 +118,20 @@ func TestIsNoise(t *testing.T) {
 	}
 }
 
+func TestHeatLevels(t *testing.T) {
+	got := HeatLevels([]int{0, 1, 2, 3, 4})
+	want := []int{0, 1, 2, 3, 4}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("small counts map straight to levels: got %v, want %v", got, want)
+		}
+	}
+	got = HeatLevels([]int{0, 1, 1, 1, 50})
+	if got[4] != 4 || got[1] != 1 {
+		t.Errorf("one huge day shouldn't wash out the rest: got %v", got)
+	}
+}
+
 func TestFormatNum(t *testing.T) {
 	tests := map[int]string{0: "0", 999: "999", 1000: "1,000", 1234567: "1,234,567", -1234: "-1,234"}
 	for in, want := range tests {

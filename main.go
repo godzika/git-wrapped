@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"runtime/debug"
 	"strconv"
@@ -21,6 +22,7 @@ import (
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/pflag"
 
+	"github.com/godzika/git-wrapped/internal/card"
 	"github.com/godzika/git-wrapped/internal/demo"
 	"github.com/godzika/git-wrapped/internal/gitlog"
 	"github.com/godzika/git-wrapped/internal/stats"
@@ -40,6 +42,7 @@ type config struct {
 	everyone bool
 	depth    int
 	json     bool
+	svg      string
 }
 
 func main() {
@@ -60,6 +63,7 @@ func run(args []string) int {
 	flags.StringArrayVarP(&cfg.authors, "author", "a", nil, "count commits whose author name or email contains `TEXT` (repeatable)")
 	flags.BoolVarP(&cfg.everyone, "everyone", "e", false, "count commits from every author, not just you")
 	story := flags.BoolP("story", "s", false, "play your year as an interactive story")
+	flags.StringVar(&cfg.svg, "svg", "", "save a shareable card as an SVG image to `FILE` (- for stdout)")
 	flags.BoolVar(&cfg.json, "json", false, "print the raw stats as JSON")
 	flags.IntVar(&cfg.depth, "depth", 3, "how many folder levels to search for repositories")
 	demoMode := flags.Bool("demo", false, "show a made-up year instead of your own (try it out, record a demo)")
@@ -76,6 +80,10 @@ func run(args []string) int {
 	if *showVersion {
 		fmt.Println("git-wrapped", versionString())
 		return 0
+	}
+	if outputs := btoi(*story) + btoi(cfg.json) + btoi(cfg.svg != ""); outputs > 1 {
+		fmt.Fprintln(os.Stderr, "git-wrapped: pick one of --story, --svg or --json")
+		return 2
 	}
 	cfg.paths = flags.Args()
 	if len(cfg.paths) == 0 {
@@ -103,6 +111,15 @@ func run(args []string) int {
 			fmt.Fprintf(os.Stderr, "git-wrapped: %v\n", err)
 			return 1
 		}
+	case cfg.svg == "-":
+		fmt.Print(card.SVG(s))
+	case cfg.svg != "":
+		if err := os.WriteFile(cfg.svg, []byte(card.SVG(s)), 0o644); err != nil {
+			fmt.Fprintf(os.Stderr, "git-wrapped: %v\n", err)
+			return 1
+		}
+		fmt.Fprintf(os.Stderr, "✨ Saved your card to %s\n\nShow it off in your GitHub profile README:\n  ![My %d in git](%s)\n",
+			cfg.svg, s.Year, filepath.ToSlash(filepath.Base(cfg.svg)))
 	case *story:
 		if !term.IsTerminal(os.Stdout.Fd()) || !term.IsTerminal(os.Stdin.Fd()) {
 			fmt.Fprintln(os.Stderr, "git-wrapped: --story needs an interactive terminal")
@@ -226,6 +243,7 @@ Examples:
   git wrapped                     this repository, this year
   git wrapped ~/code              every repository under ~/code
   git wrapped --story             play it like a story
+  git wrapped --svg wrapped.svg   a card for your GitHub profile
   git wrapped -y 2025 --everyone  the whole team's 2025
 
 Flags:
@@ -269,6 +287,13 @@ func authorHint(ctx context.Context, repos []gitlog.Repo, opts gitlog.Options, y
 		names = append(names, fmt.Sprintf("%s (%d)", a.Name, a.Count))
 	}
 	return fmt.Sprintf("\nAuthors with commits in %d: %s\nFor example:  git wrapped --author %q\n", year, strings.Join(names, ", "), authors[0].Name)
+}
+
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }
 
 func plural(n int, one, many string) string {

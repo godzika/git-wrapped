@@ -12,6 +12,10 @@ Heatmaps, streaks, your coding clock, your favorite languages, and a coding pers
 [![Latest release](https://img.shields.io/github/v/release/godzika/git-wrapped?color=ff5faf)](https://github.com/godzika/git-wrapped/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-af87ff)](LICENSE)
 
+<img src="assets/card.svg" alt="A git wrapped card: 423 commits, 177 active days, a 22-day streak and a contribution heatmap" width="820">
+
+<sub>Made with <code>git wrapped --svg</code> using demo data. Yours will look like this.</sub>
+
 <!-- Record with `vhs demo.tape` (see "Recording the demo" below), then uncomment:
 <img src="assets/demo.gif" alt="git wrapped --story" width="820">
 -->
@@ -32,6 +36,7 @@ git wrapped --story
 - 💥 **Your biggest commit** of the year
 - 🦉 **A coding persona**: Night Owl, Streak Machine, Janitor, Polyglot and more
 - 🎬 **Story mode**: one stat per slide, animated, Wrapped-style
+- 🖼️ **A shareable card**: an SVG image for your GitHub profile or social media
 - 📁 **All your repos at once**: point it at `~/code` and it finds every repository
 - 🔒 **100% local**: it only reads your git history. Nothing is uploaded, ever
 
@@ -53,6 +58,7 @@ The binary is called `git-wrapped`, so git picks it up as a subcommand. `git wra
 git wrapped                       # this repository, this year
 git wrapped ~/code                # every repository under ~/code
 git wrapped --story               # play it as an animated story
+git wrapped --svg wrapped.svg     # save a card to share
 git wrapped --year 2025           # a different year
 git wrapped --everyone            # the whole team, not just you
 git wrapped --author "Ada"        # someone else (or another email of yours)
@@ -66,6 +72,7 @@ git wrapped --demo --story        # a made-up year, to try it out
 | `-s, --story` | Interactive full-screen story. Use `→`/`space` for next, `←` for back, `q` to quit. |
 | `-a, --author TEXT` | Count commits whose author name or email contains `TEXT`. Repeat it to match several identities. |
 | `-e, --everyone` | Count commits from every author. |
+| `--svg FILE` | Save a shareable card as an SVG image (`-` writes it to stdout). |
 | `--json` | Print the stats as JSON. |
 | `--depth N` | How deep to look for repositories inside a folder (default 3). |
 | `--demo` | Show a believable, made-up year instead of your own. |
@@ -79,6 +86,22 @@ git wrapped ~/code -a you@work.com -a you@personal.dev -a 12345+you@users.norepl
 ```
 
 Commits are read from all local branches, remote-tracking branches and tags. Merge commits are skipped, and a commit that shows up in two clones is only counted once.
+
+## Share your card
+
+`--svg` turns your year into a 1200×630 image with your numbers, heatmap, top languages and persona:
+
+```bash
+git wrapped ~/code --svg wrapped.svg
+```
+
+To show it on your GitHub profile, put `wrapped.svg` in your [profile repository](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme) (the one named after your username) and add this to its README:
+
+```markdown
+![My year in git](wrapped.svg)
+```
+
+The size also suits link previews, so the card looks good when you post it online.
 
 ## Personas
 

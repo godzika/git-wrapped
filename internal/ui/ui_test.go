@@ -65,20 +65,6 @@ func TestCalendarShape(t *testing.T) {
 	}
 }
 
-func TestHeatLevels(t *testing.T) {
-	got := heatLevels([]int{0, 1, 2, 3, 4})
-	want := []int{0, 1, 2, 3, 4}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Fatalf("small counts map straight to levels: got %v, want %v", got, want)
-		}
-	}
-	got = heatLevels([]int{0, 1, 1, 1, 50})
-	if got[4] != 4 || got[1] != 1 {
-		t.Errorf("one huge day shouldn't wash out the rest: got %v", got)
-	}
-}
-
 func TestReportFitsWidth(t *testing.T) {
 	s := sampleStats(t)
 	for _, width := range []int{80, 100, 140} {
