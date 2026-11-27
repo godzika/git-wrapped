@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*.*.*"] # full versions only; the moving v1 tag for the Action doesn't release
 
 permissions:
   contents: write

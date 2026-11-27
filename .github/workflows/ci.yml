@@ -41,3 +41,27 @@ jobs:
         run: |
           go run . --demo
           go run . --demo --svg -
+
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the action from this commit
+        id: wrapped
+        uses: ./
+        with:
+          user: godzika
+          visibility: public
+          year: "2026"
+          output: out/wrapped.svg
+          commit: "false"
+
+      - name: Check the card
+        env:
+          CARD: ${{ steps.wrapped.outputs.path }}
+        run: |
+          test -s "$CARD"
+          grep -q '<svg' "$CARD"
+          grep -q 'GIT WRAPPED' "$CARD"

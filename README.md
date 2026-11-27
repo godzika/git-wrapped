@@ -103,6 +103,46 @@ To show it on your GitHub profile, put `wrapped.svg` in your [profile repository
 
 The size also suits link previews, so the card looks good when you post it online.
 
+### Keep it fresh with GitHub Actions
+
+Let a workflow rebuild the card every day, so your profile always shows your year so far. Add this file to your profile repository as `.github/workflows/git-wrapped.yml`:
+
+```yaml
+name: git wrapped
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # every day at 06:00 UTC
+  workflow_dispatch:     # plus a "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: godzika/git-wrapped@v1
+```
+
+It finds your repositories, clones just this year's history, writes `wrapped.svg` and commits it only when something changed. Your GitHub login and profile name (and so your `…@users.noreply.github.com` address) count as you automatically.
+
+**Private repositories.** The default token can only see public repositories. To count private work too, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read-only *Contents* access to all your repositories, save it as a secret named `WRAPPED_TOKEN`, and pass `token: ${{ secrets.WRAPPED_TOKEN }}`. The card only shows totals, never repository names, files or commit messages.
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `user` | repository owner | Whose repositories to wrap. |
+| `authors` | | Extra names or emails that count as you, one per line. |
+| `repos` | | Extra repositories (`owner/name`, one per line), e.g. in organizations. |
+| `visibility` | `all` | `all`, `public` or `private`. |
+| `include-forks` | `false` | Also include forks. |
+| `year` | current year | Year to wrap. |
+| `output` | `wrapped.svg` | Where to write the card. |
+| `commit` | `true` | Commit and push the card when it changes. |
+| `commit-message` | `chore: update git wrapped card` | Message for that commit. |
+| `token` | `github.token` | Token used to list and clone repositories. |
+
 ## Personas
 
 Your persona is the badge you earned most convincingly. The rest show up as *also unlocked*.

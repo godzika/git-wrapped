@@ -1,0 +1,75 @@
+name: git wrapped card
+description: Keep your git wrapped card (your year in git as an SVG image) up to date, e.g. on your GitHub profile.
+author: godzika
+branding:
+  icon: gift
+  color: purple
+
+inputs:
+  user:
+    description: GitHub user whose repositories to wrap. Defaults to the owner of the repository running the workflow.
+    default: ${{ github.repository_owner }}
+  authors:
+    description: Extra author names or emails that count as you, one per line. Your GitHub login and profile name are always included.
+    default: ""
+  repos:
+    description: Extra repositories to include, one owner/name per line (for example repositories in an organization).
+    default: ""
+  visibility:
+    description: Which of the user's repositories to include. One of all, public or private.
+    default: all
+  include-forks:
+    description: Also include repositories that are forks.
+    default: "false"
+  year:
+    description: Year to wrap. Defaults to the current year (last year during January).
+    default: ""
+  output:
+    description: Where to write the card.
+    default: wrapped.svg
+  commit:
+    description: "Commit and push the card when it changes. Needs actions/checkout and the `contents: write` permission."
+    default: "true"
+  commit-message:
+    description: Message for the commit that updates the card.
+    default: "chore: update git wrapped card"
+  token:
+    description: >-
+      Token used to list and clone repositories. The default token only sees public repositories;
+      pass a personal access token to include private ones.
+    default: ${{ github.token }}
+
+outputs:
+  path:
+    description: Path of the generated card.
+    value: ${{ steps.card.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: stable
+        cache: false
+
+    - name: Build git-wrapped
+      shell: bash
+      run: |
+        go build -C "$GITHUB_ACTION_PATH" -o "$RUNNER_TEMP/git-wrapped-bin/git-wrapped" .
+        echo "$RUNNER_TEMP/git-wrapped-bin" >> "$GITHUB_PATH"
+
+    - name: Generate card
+      id: card
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        WRAPPED_USER: ${{ inputs.user }}
+        WRAPPED_AUTHORS: ${{ inputs.authors }}
+        WRAPPED_REPOS: ${{ inputs.repos }}
+        WRAPPED_VISIBILITY: ${{ inputs.visibility }}
+        WRAPPED_INCLUDE_FORKS: ${{ inputs.include-forks }}
+        WRAPPED_YEAR: ${{ inputs.year }}
+        WRAPPED_OUTPUT: ${{ inputs.output }}
+        WRAPPED_COMMIT: ${{ inputs.commit }}
+        WRAPPED_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action.sh"
